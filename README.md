@@ -14,6 +14,10 @@ It talks to the earbuds directly over Bluetooth (RFCOMM/SPP) using the protocol 
 - Touch controls: double tap, triple tap and press-and-hold for each earbud
 - Battery for left, right and case, live-updated
 
+## Install
+
+Download `OpenBuds-1.0.0.apk` from the [latest release](https://github.com/linux-pilot/openBuds/releases/latest) and open it on your phone (allow installing from your browser or file manager when Android asks). Android 8.0 or newer.
+
 ## Build
 
 Requires JDK 17+ and the Android SDK (platform 37).
@@ -23,6 +27,8 @@ Requires JDK 17+ and the Android SDK (platform 37).
 ```
 
 The APK lands in `app/build/outputs/apk/debug/`.
+
+Signed release builds read their key from a `keystore.properties` file in the project root (git-ignored; the format is in `app/build.gradle.kts`). Without it, `./gradlew assembleRelease` produces an unsigned APK.
 
 ## Use
 
@@ -38,7 +44,9 @@ The APK lands in `app/build/outputs/apk/debug/`.
 | `protocol/Commands.kt` | Command IDs, enums, payload builders and parsers |
 | `bt/BudsConnection.kt` | RFCOMM socket, 50 ms write pacing, request/reply matching, auto-reply to the time request |
 | `ui/BudsViewModel.kt` | Handshake, state, event handling |
-| `ui/BudsScreen.kt` | Compose UI |
+| `ui/BudsScreen.kt` | Top-level screen: picker, connecting, and the four tabs with the navigation bar |
+| `ui/OnboardingScreens.kt`, `ui/ControlTabs.kt` | Welcome, device picker, connecting; Home, Sound, Touch and More tabs |
+| `ui/theme/`, `ui/components/` | Material 3 Expressive theme (colours, type, motion), icons and shared pieces |
 
 ## Debugging
 
@@ -50,4 +58,4 @@ This project is independent and not affiliated with realme or OPPO. It was writt
 
 ## License
 
-GPL-3.0-or-later
+GPL-3.0-or-later. The bundled fonts, [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [Figtree](https://github.com/erikdkennedy/figtree), are under the SIL Open Font License 1.1 (see `licenses/`).

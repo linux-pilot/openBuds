@@ -38,6 +38,9 @@ data class PairedDevice(val name: String, val address: String)
 data class BudsState(
     val status: Status = Status.Disconnected,
     val deviceName: String? = null,
+    val deviceAddress: String? = null,
+    /** While [status] is Connecting: how far the connection has got. */
+    val connectStep: ConnectStep = ConnectStep.OpeningChannel,
     val battery: Battery? = null,
     val noiseMode: NoiseMode? = null,
     /** Last ANC strength used, so "Noise cancellation" restores it. */
@@ -48,6 +51,7 @@ data class BudsState(
     val message: String? = null,
 ) {
     enum class Status { Disconnected, Connecting, Connected }
+    enum class ConnectStep { OpeningChannel, Handshake }
 }
 
 // Every Bluetooth call below runs only after MainActivity has been granted BLUETOOTH_CONNECT.
@@ -55,6 +59,8 @@ data class BudsState(
 class BudsViewModel(app: Application) : AndroidViewModel(app) {
     private val adapter = app.getSystemService(BluetoothManager::class.java)?.adapter
     private var connection: BudsConnection? = null
+    /** Bumped by every connect and disconnect, so a cancelled attempt that finishes late is dropped. */
+    private var attempt = 0
 
     private val _state = MutableStateFlow(BudsState())
     val state: StateFlow<BudsState> = _state
@@ -67,21 +73,26 @@ class BudsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun connect(address: String) {
         val device: BluetoothDevice = adapter?.getRemoteDevice(address) ?: return
-        _state.value = BudsState(status = BudsState.Status.Connecting, deviceName = device.name)
+        _state.value = BudsState(status = BudsState.Status.Connecting, deviceName = device.name, deviceAddress = address)
+        val mine = ++attempt
         viewModelScope.launch {
             val conn = runCatching { BudsConnection.open(device, viewModelScope) }.getOrElse {
-                _state.update { s -> s.copy(status = BudsState.Status.Disconnected, message = "Couldn't connect: ${it.message}. Is the official app still connected?") }
+                if (mine == attempt) _state.update { s -> s.copy(status = BudsState.Status.Disconnected, message = "Couldn't connect: ${it.message}. Is the official app still connected?") }
                 return@launch
             }
+            if (mine != attempt) { conn.close(); return@launch }
             connection = conn
             launch { conn.incoming.collect(::onIncoming) }
+            _state.update { it.copy(connectStep = BudsState.ConnectStep.Handshake) }
             handshake(conn)
+            if (mine != attempt) return@launch
             _state.update { it.copy(status = BudsState.Status.Connected) }
             refresh()
         }
     }
 
     fun disconnect() {
+        attempt++
         connection?.close()
         connection = null
         _state.value = BudsState()
