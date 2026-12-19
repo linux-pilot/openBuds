@@ -1,0 +1,53 @@
+# OpenBuds
+
+An open-source Android app for **realme Buds Air 5**: noise control, EQ presets, touch controls and battery, with no account, no ads, no tracking and no internet permission.
+
+It talks to the earbuds directly over Bluetooth (RFCOMM/SPP) using the protocol documented in [docs/protocol.md](docs/protocol.md). Other realme buds that use the same "TL" protocol (listed in that document's Appendix B) will probably work too, but are untested.
+
+> **Status: early, working.** Tested on a real Buds Air 5: connecting, battery, all noise-control modes, EQ presets, toggles and touch-control writes work. Noise control can only be changed while the buds are in your ears.
+
+## Features
+
+- Noise control: Off / Noise cancellation (Smart, Max, Moderate, Mild) / Transparency
+- EQ presets: Nature Balance, Bass Boost, Clear Vocals, Clear Bass
+- Toggles: game mode, enhance voices, smart de-wind, dynamic bass, auto play/pause, auto answer, dual-device connection
+- Touch controls: double tap, triple tap and press-and-hold for each earbud
+- Battery for left, right and case, live-updated
+
+## Build
+
+Requires JDK 17+ and the Android SDK (platform 37).
+
+```bash
+./gradlew assembleDebug
+```
+
+The APK lands in `app/build/outputs/apk/debug/`.
+
+## Use
+
+1. Pair the earbuds in Android's Bluetooth settings.
+2. **Close or force-stop realme Link**: the earbuds accept only one control connection.
+3. Open OpenBuds, allow *Nearby devices*, and tap your earbuds.
+
+## Code layout
+
+| Path | What |
+|---|---|
+| `protocol/Framing.kt` | Packet and link-frame encoding, stream reassembly (pure Kotlin, unit-tested) |
+| `protocol/Commands.kt` | Command IDs, enums, payload builders and parsers |
+| `bt/BudsConnection.kt` | RFCOMM socket, 50 ms write pacing, request/reply matching, auto-reply to the time request |
+| `ui/BudsViewModel.kt` | Handshake, state, event handling |
+| `ui/BudsScreen.kt` | Compose UI |
+
+## Debugging
+
+`adb logcat -s BudsConnection` shows every packet sent (`->`) and received (`<-`). Debug builds can also send any raw command: `adb shell am broadcast -a app.openbuds.DEBUG_SEND -p app.openbuds --es cmd 0109 --es data ""` (the reply is logged under `BudsViewModel`). To compare with the official app, enable *Bluetooth HCI snoop log* in Developer options, use realme Link, then open the log in Wireshark (see docs/protocol.md §11).
+
+## Legal
+
+This project is independent and not affiliated with realme or OPPO. It was written from a protocol description, contains no code or assets from the official app, and exists for interoperability with hardware you own.
+
+## License
+
+GPL-3.0-or-later
