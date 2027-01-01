@@ -18,6 +18,8 @@ It talks to the earbuds directly over Bluetooth (RFCOMM/SPP) using the protocol 
 
 Download `OpenBuds-1.0.0.apk` from the [latest release](https://github.com/linux-pilot/openBuds/releases/latest) and open it on your phone (allow installing from your browser or file manager when Android asks). Android 8.0 or newer.
 
+There is also a [native Mac app](mac/README.md): download `OpenBuds-1.0.0.dmg` from the [Mac release](https://github.com/linux-pilot/openBuds/releases/tag/mac-v1.0.0). macOS 15 or newer.
+
 ## Build
 
 Requires JDK 17+ and the Android SDK (platform 37).
@@ -40,6 +42,7 @@ Signed release builds read their key from a `keystore.properties` file in the pr
 
 | Path | What |
 |---|---|
+| `mac/` | The Mac app, a separate Swift package with its own README |
 | `protocol/Framing.kt` | Packet and link-frame encoding, stream reassembly (pure Kotlin, unit-tested) |
 | `protocol/Commands.kt` | Command IDs, enums, payload builders and parsers |
 | `bt/BudsConnection.kt` | RFCOMM socket, 50 ms write pacing, request/reply matching, auto-reply to the time request |
